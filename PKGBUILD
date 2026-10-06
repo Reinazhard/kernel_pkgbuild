@@ -1,6 +1,6 @@
 pkgbase=linux-86hm
 _major=6.12
-_minor=103
+_minor=112
 pkgver=${_major}.${_minor}
 pkgrel=1
 pkgdesc='Linux Kernel with rice from Sultan Alsawaf (Unofficially maintained)'
