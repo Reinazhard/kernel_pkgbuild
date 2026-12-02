@@ -1,6 +1,6 @@
-pkgbase=linux-86hm
-_major=6.12
-_minor=115
+pkgbase=linux-86hm-stable
+_major=7.3
+_minor=7
 pkgver=${_major}.${_minor}
 pkgrel=1
 pkgdesc='Linux Kernel with rice from Sultan Alsawaf (Unofficially maintained)'
@@ -13,9 +13,10 @@ options=(!debug !strip)
 _srcname=linux-$pkgver
 _srctag=v$pkgver
 source=(
-  "${url}/archive/refs/heads/v${_major}-sultan.zip"
+  "${url}/archive/refs/heads/v${_major}-86hm.zip"
 )
 sha256sums=('SKIP'
+            'SKIP'
             'SKIP'
             'SKIP')
 
@@ -25,7 +26,8 @@ _patchsource="https://raw.githubusercontent.com/cachyos/kernel-patches/master/${
 _nv_ver=580.196.07
 _nv_pkg="NVIDIA-Linux-x86_64-${_nv_ver}"
 source+=("https://us.download.nvidia.com/XFree86/Linux-x86_64/${_nv_ver}/${_nv_pkg}.run"
-         "${_patchsource}/misc/nvidia/0001-Enable-atomic-kernel-modesetting-by-default.patch"
+         "${_patchsource}/misc/nvidia-580xx/0001-Enable-atomic-kernel-modesetting-by-default.patch"
+         "${_patchsource}/misc/nvidia-580xx/0002-fix-hw-cursor-kde.patch"
 	 )
 
 export KBUILD_BUILD_TIMESTAMP="$(date -Ru${SOURCE_DATE_EPOCH:+d @$SOURCE_DATE_EPOCH})"
@@ -41,7 +43,7 @@ BUILD_FLAGS=(
 
 prepare() {
   rm -rf $_srcname
-  mv kernel_x86_laptop-${_major}-sultan $_srcname
+  mv kernel_x86_laptop-${_major}-86hm $_srcname
   cd $_srcname
 
   echo "Setting version..."
@@ -52,7 +54,7 @@ prepare() {
   for src in "${source[@]}"; do
     src="${src%%::*}"
     # Skip nvidia patches
-    [[ "$src" == "${_patchsource}"/misc/nvidia/*.patch ]] && continue
+    [[ "$src" == "${_patchsource}"/misc/nvidia-580xx/*.patch ]] && continue
     src="${src##*/}"
     src="${src%.zst}"
     [[ $src = *.patch ]] || continue
@@ -61,7 +63,7 @@ prepare() {
   done
 
   echo "Setting config..."
-  make archlinux_defconfig -j$(nproc --all) "${BUILD_FLAGS[@]}"
+  make artix_defconfig -j$(nproc --all) "${BUILD_FLAGS[@]}"
 
   make -s kernelrelease > version
   echo "Prepared $pkgbase version $(<version)"
@@ -76,6 +78,7 @@ prepare() {
 
   # Use fbdev and modeset as default
   patch -Np1 -i "${srcdir}/0001-Enable-atomic-kernel-modesetting-by-default.patch" -d "${srcdir}/${_nv_pkg}/kernel"
+  patch -Np1 -i "${srcdir}/0002-fix-hw-cursor-kde.patch" -d "${srcdir}/${_nv_pkg}/kernel"
 }
 
 build() {
