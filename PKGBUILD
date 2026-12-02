@@ -14,13 +14,16 @@ _srcname=linux-$pkgver
 _srctag=v$pkgver
 source=(
   "${url}/archive/refs/heads/v${_major}-86hm.zip"
+  "modprobed.db"
 )
 sha256sums=('SKIP'
+            'SKIP'
             'SKIP'
             'SKIP'
             'SKIP')
 
 # Linux CachyOS additions
+: "${_localmodcfg:=yes}"
 _kernver="$pkgver-$pkgrel"
 _patchsource="https://raw.githubusercontent.com/cachyos/kernel-patches/master/${_major}"
 _nv_ver=580.196.07
@@ -65,11 +68,23 @@ prepare() {
   echo "Setting config..."
   make artix_defconfig -j$(nproc --all) "${BUILD_FLAGS[@]}"
 
-  make -s kernelrelease > version
-  echo "Prepared $pkgbase version $(<version)"
+  if [ "$_localmodcfg" = "yes" ]; then
+    local _moddb="${_localmodcfg_path:-${srcdir}/modprobed.db}"
+    if [ -e "$_moddb" ]; then
+      echo "Running Steven Rostedt's make localmodconfig now..."
+      make "${BUILD_FLAGS[@]}" LSMOD="${_moddb}" localmodconfig
+    else
+      echo "Error: No modprobed.db found at ${_moddb}" >&2
+      return 1
+    fi
+  fi
 
   echo "God helps us all..."
   scripts/config -e LTO_CLANG_FULL
+  make "${BUILD_FLAGS[@]}" olddefconfig
+
+  make -s kernelrelease > version
+  echo "Prepared $pkgbase version $(<version)"
 
   echo "Configuring Nvidia Modules..."
   cd "${srcdir}"
