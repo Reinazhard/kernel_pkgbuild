@@ -6,10 +6,10 @@ PKGBUILD="${SCRIPT_DIR}/PKGBUILD"
 
 # Fetch latest kernel version from source repo Makefile
 echo "Checking source repo for latest kernel version..."
-NEW_MINOR=$(curl -sf "https://raw.githubusercontent.com/Reinazhard/kernel_x86_laptop/v6.12-sultan/Makefile" | grep -oP '^SUBLEVEL = \K.*') || { echo "Error: Failed to fetch source repo Makefile"; exit 1; }
+NEW_MINOR=$(curl -sf "https://raw.githubusercontent.com/Reinazhard/kernel_x86_laptop/v7.3-86hm/Makefile" | grep -oP '^SUBLEVEL = \K.*') || { echo "Error: Failed to fetch source repo Makefile"; exit 1; }
 
 if [ -z "$NEW_MINOR" ]; then
-  echo "Error: No stable 6.12.x release found"
+  echo "Error: No stable 7.3.x release found"
   exit 1
 fi
 
@@ -26,8 +26,8 @@ fi
 CUR_MINOR=$(grep -oP '^_minor=\K.*' "$PKGBUILD")
 CUR_NV_VER=$(grep -oP '^_nv_ver=\K.*' "$PKGBUILD")
 
-echo "Current: kernel 6.12.${CUR_MINOR}, nvidia ${CUR_NV_VER}"
-echo "Latest:  kernel 6.12.${NEW_MINOR}, nvidia ${NEW_NV_VER}"
+echo "Current: kernel 7.3.${CUR_MINOR}, nvidia ${CUR_NV_VER}"
+echo "Latest:  kernel 7.3.${NEW_MINOR}, nvidia ${NEW_NV_VER}"
 
 if [ "$CUR_MINOR" = "$NEW_MINOR" ] && [ "$CUR_NV_VER" = "$NEW_NV_VER" ]; then
   echo "Already up to date."
@@ -42,6 +42,6 @@ sed -i "s/^pkgrel=.*/pkgrel=1/" "$PKGBUILD"
 # Commit
 cd "$SCRIPT_DIR"
 git add PKGBUILD
-git commit -m "linux-86hm: v6.12.${NEW_MINOR} && nvidia=${NEW_NV_VER}"
+git commit -m "linux-86hm: v7.3.${NEW_MINOR} && nvidia=${NEW_NV_VER}"
 
-echo "Bumped to 6.12.${NEW_MINOR} && nvidia=${NEW_NV_VER}"
+echo "Bumped to 7.3.${NEW_MINOR} && nvidia=${NEW_NV_VER}"
